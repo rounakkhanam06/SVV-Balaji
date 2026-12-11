@@ -4591,3 +4591,40 @@ notifications should be re-tested on a device that had the old build.
 are left over from the Vercel deployment and no longer describe how this is
 hosted. The admin one assumes serving at a domain root, which is now wrong.
 Not deleted — worth a deliberate decision.
+
+## 2026-12-11 — Raunak (agent) — deployed 3faae0f to live (deshitokari.org)
+
+**Did:** Deployed the base-path / error-boundary fixes to the AWS box (`16.16.30.131`, `~/app`).
+Frontend-only commit, so no `npm install`, no `prisma migrate`, no API restart was required.
+- Server pulled `3b26e96 -> 3faae0f` (clean fast-forward), then `npm run build` for admin, field and
+  customer. All three exit 0 — no OOM on the 1.9 GB box (1.3 GB free + 2 GB swap).
+- Published `dist/*` into `/var/www/svv-balaji-{customer,admin,field}/`. nginx serves the dist
+  **contents** at those paths, not a `dist/` subdirectory — `svv-balaji-customer/DEPLOY.md` still
+  says `/var/www/svv-balaji-customer/dist`, which does not match the live nginx config.
+- Backups kept: `/var/www/svv-balaji-<app>.bak-2026-12-11-0627`. Rollback = swap the dir back.
+
+**Verified live over HTTPS:** `/` -> `/assets/index-CdFUvvmD.js`, `/admin/` ->
+`/admin/assets/index-WJ061z1K.js`, `/field/` -> `/field/assets/index-D80Vo4xG.js`; all three return
+**200 `application/javascript`** (admin previously returned `text/html`, which was the white screen).
+`GET /api/v1/storefront/catalogue/products?limit=1` -> 200 JSON.
+
+**Contract changes:** none.
+
+**Other developer needs to know:**
+- **Push notifications are off on live.** `FcmService` logs `EISDIR: illegal operation on a
+  directory, read` on every boot. Cause: `.env` has `FIREBASE_SERVICE_ACCOUNT_PATH=` (empty string,
+  not absent), and `fcm.service.ts:81` uses `?? 'firebase-service-account.json'` — `??` does not
+  catch `''`, so it calls `resolve('')`, which returns the cwd, and reading a directory throws
+  EISDIR. Fix: delete the line from `.env`, or point it at a real key file. Worth hardening the
+  code to treat `''` as unset.
+- A stray untracked `package-lock.json` sits in `~/app` on the server, from an `npm install` run at
+  the repo root (no package.json there). Harmless; safe to delete.
+- `deploy.sh` does not exist on the server, despite being referenced; deploys are manual.
+- The ubuntu-user pm2 (`api`, pm2_home `/home/ubuntu/.pm2`) is the real one. `sudo pm2 list` reads
+  root's empty pm2_home and spawns a second daemon — don't use sudo with pm2 here.
+
+**Still open:** the 25 Nov security items remain — rotate the GitHub push credential, enable
+force-push protection on `main`, and rotate the `.env` secrets (Neon, Cloudinary, Maps) that were
+exposed when the loader ran on 24 Nov.
+
+**Next:** confirm `DEPLOY.md` paths against the live nginx config; fix the FCM env.

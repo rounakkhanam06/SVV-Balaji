@@ -102,7 +102,7 @@ export function LoginPage() {
               }}
             >
               <img
-                src="/svv-balaji.png"
+                src={`${import.meta.env.BASE_URL}svv-balaji.png`}
                 alt="SVV Balaji"
                 style={{
                   width: '100%',

@@ -1,15 +1,7 @@
-import { DownloadOutlined, ShareAltOutlined } from '@ant-design/icons';
-import { Alert, Button, Card, Form, Input, Space, Typography } from 'antd';
-import { useEffect, useState } from 'react';
+import { Alert, Button, Form, Input, Typography } from 'antd';
+import { useState } from 'react';
 import { apiErrorMessage } from '@shared/api/client';
 import { useAuth } from '@shared/auth/useAuth';
-import {
-  canPromptInstall,
-  isIos,
-  isStandalone,
-  onInstallAvailabilityChange,
-  promptInstall,
-} from '../pwa';
 
 /**
  * The field app's own sign-in.
@@ -21,18 +13,13 @@ import {
  * separate keys, signing in here would silently end an admin session in another
  * tab.
  *
- * The install prompt lives here rather than buried in settings, because the
- * login screen is the one place every user reliably visits, and installing
- * before signing in means the session lands in the installed app rather than in
- * a browser tab they then abandon.
+ * The logo sits on a white disc: the mark is dark green on green and vanishes
+ * against this background without one.
  */
 export function LoginPage() {
   const { login } = useAuth();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [installable, setInstallable] = useState(canPromptInstall());
-
-  useEffect(() => onInstallAvailabilityChange(setInstallable), []);
 
   const onFinish = async (values: { email: string; password: string }) => {
     setSubmitting(true);
@@ -46,8 +33,6 @@ export function LoginPage() {
     }
   };
 
-  const showIosHint = isIos() && !isStandalone();
-
   return (
     <div
       style={{
@@ -55,28 +40,70 @@ export function LoginPage() {
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'center',
-        padding: 20,
-        paddingTop: 'calc(20px + env(safe-area-inset-top))',
-        paddingBottom: 'calc(20px + env(safe-area-inset-bottom))',
-        background: 'linear-gradient(160deg, #1f7a3c 0%, #14532a 100%)',
+        padding: 24,
+        paddingTop: 'calc(32px + env(safe-area-inset-top))',
+        paddingBottom: 'calc(32px + env(safe-area-inset-bottom))',
+        background:
+          'radial-gradient(120% 80% at 50% 0%, #22874a 0%, #14603180 45%, transparent 100%), linear-gradient(170deg, #17703a 0%, #0e4423 100%)',
+        backgroundColor: '#0e4423',
       }}
     >
-      <Space direction="vertical" size={20} style={{ width: '100%', maxWidth: 420, margin: '0 auto' }}>
-        <div style={{ textAlign: 'center' }}>
-          <img
-            src={`${import.meta.env.BASE_URL}svv-balaji.png`}
-            alt="SVV Balaji Logo"
-            style={{ width: 88, height: 88, objectFit: 'contain', marginBottom: 12 }}
-          />
-          <Typography.Title level={2} style={{ color: '#fff', margin: 0 }}>
+      <div style={{ width: '100%', maxWidth: 400, margin: '0 auto' }}>
+        <div style={{ textAlign: 'center', marginBottom: 28 }}>
+          <div
+            style={{
+              width: 104,
+              height: 104,
+              margin: '0 auto 18px',
+              borderRadius: '50%',
+              background: '#fff',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: 10,
+              boxShadow: '0 10px 30px rgba(0,0,0,0.28), 0 0 0 6px rgba(255,255,255,0.12)',
+            }}
+          >
+            <img
+              src={`${import.meta.env.BASE_URL}svv-balaji.png`}
+              alt="SVV Balaji"
+              style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+            />
+          </div>
+
+          <Typography.Title
+            level={2}
+            style={{ color: '#fff', margin: 0, fontWeight: 700, letterSpacing: '-0.02em' }}
+          >
             SVV Balaji
           </Typography.Title>
-          <Typography.Text style={{ color: 'rgba(255,255,255,0.85)' }}>
+
+          <span
+            style={{
+              display: 'inline-block',
+              marginTop: 10,
+              padding: '4px 14px',
+              borderRadius: 999,
+              background: 'rgba(255,255,255,0.14)',
+              border: '1px solid rgba(255,255,255,0.22)',
+              color: 'rgba(255,255,255,0.92)',
+              fontSize: 13,
+              fontWeight: 500,
+              letterSpacing: '0.02em',
+            }}
+          >
             Field Executive
-          </Typography.Text>
+          </span>
         </div>
 
-        <Card styles={{ body: { padding: 20 } }}>
+        <div
+          style={{
+            background: '#fff',
+            borderRadius: 18,
+            padding: 24,
+            boxShadow: '0 18px 44px rgba(0,0,0,0.26)',
+          }}
+        >
           <Form layout="vertical" onFinish={onFinish} requiredMark={false} size="large">
             <Form.Item
               name="email"
@@ -90,6 +117,7 @@ export function LoginPage() {
                 autoCapitalize="none"
                 autoCorrect="off"
                 placeholder="you@svvbalaji.com"
+                style={{ borderRadius: 10 }}
               />
             </Form.Item>
 
@@ -98,7 +126,11 @@ export function LoginPage() {
               label="Password"
               rules={[{ required: true, message: 'Enter your password' }]}
             >
-              <Input.Password autoComplete="current-password" placeholder="••••••••" />
+              <Input.Password
+                autoComplete="current-password"
+                placeholder="••••••••"
+                style={{ borderRadius: 10 }}
+              />
             </Form.Item>
 
             {error ? (
@@ -107,40 +139,31 @@ export function LoginPage() {
               </Form.Item>
             ) : null}
 
-            <Button type="primary" htmlType="submit" block size="large" loading={submitting}>
+            <Button
+              type="primary"
+              htmlType="submit"
+              block
+              size="large"
+              loading={submitting}
+              style={{ height: 48, borderRadius: 10, fontWeight: 600, marginTop: 4 }}
+            >
               Sign in
             </Button>
           </Form>
-        </Card>
+        </div>
 
-        {installable ? (
-          <Button
-            block
-            size="large"
-            icon={<DownloadOutlined />}
-            onClick={() => void promptInstall()}
-            style={{ background: 'rgba(255,255,255,0.14)', color: '#fff', borderColor: 'rgba(255,255,255,0.35)' }}
-          >
-            Add to home screen
-          </Button>
-        ) : null}
-
-        {showIosHint && !installable ? (
-          <Card size="small" styles={{ body: { padding: 12 } }}>
-            <Typography.Text style={{ fontSize: 13 }}>
-              <ShareAltOutlined /> To install: tap <strong>Share</strong>, then{' '}
-              <strong>Add to Home Screen</strong>. It then opens like an app, without the address
-              bar.
-            </Typography.Text>
-          </Card>
-        ) : null}
-
-        <Typography.Text
-          style={{ color: 'rgba(255,255,255,0.7)', fontSize: 12, textAlign: 'center' }}
+        <Typography.Paragraph
+          style={{
+            color: 'rgba(255,255,255,0.65)',
+            fontSize: 12,
+            textAlign: 'center',
+            marginTop: 20,
+            marginBottom: 0,
+          }}
         >
           Managers and office staff sign in at the main panel instead.
-        </Typography.Text>
-      </Space>
+        </Typography.Paragraph>
+      </div>
     </div>
   );
 }

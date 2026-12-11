@@ -278,7 +278,7 @@ export function AppLayout() {
           }}
         >
           <img
-            src="/svv-balaji.png"
+            src={`${import.meta.env.BASE_URL}svv-balaji.png`}
             alt="SVV Balaji Logo"
             style={{
               height: !isDrawer && collapsed ? 34 : 38,
@@ -428,7 +428,7 @@ export function AppLayout() {
             />
             {!isDesktop && (
               <img
-                src="/svv-balaji.png"
+                src={`${import.meta.env.BASE_URL}svv-balaji.png`}
                 alt="SVV Balaji Logo"
                 style={{ height: 28, width: 'auto', borderRadius: 4, cursor: 'pointer' }}
                 onClick={() => navigate('/')}

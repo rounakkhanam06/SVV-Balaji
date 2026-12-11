@@ -35,7 +35,23 @@ function redirectBareBasePath(base: string): Plugin {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
-  const basePath = env.VITE_BASE_PATH || '/';
+
+  /**
+   * The field app is served from `/field/` behind nginx on AWS, never from a
+   * domain root. So a production build defaults to `/field/` rather than `/`:
+   * built for `/`, every asset URL misses, nginx's SPA fallback hands back the
+   * storefront's index.html as text/html, React never starts and the screen is
+   * white with no console error and no failed request to point at it.
+   *
+   * index.html and public/manifest.webmanifest hardcode `/field/` and already
+   * match this. Everything else - the router basename, the service worker URL
+   * and its scope, the push scope - derives from BASE_URL, so this one value
+   * moves all of them together.
+   *
+   * Dev still defaults to `/` - the dev server has no nginx in front of it.
+   * `VITE_BASE_PATH` overrides either, for serving from some other path.
+   */
+  const basePath = env.VITE_BASE_PATH || (mode === 'production' ? '/field/' : '/');
 
   return {
     base: basePath,

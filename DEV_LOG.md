@@ -4533,3 +4533,61 @@ Tests: sales/reports/wallet suites 57/57 (2 new cancel cases). Not run: full sui
 - Machine: `~/.node_modules` loader was back (created 24 Nov 12:29, updated 14:02): `.npm-ws-runner.js`, `.npm-ws.json` C2 **95.135.181.84:443/:80**, socket.io-client toolkit, pid 38732 (not running). No Run key / Startup / scheduled-task persistence. Folder deleted 25 Nov.
 - Clean history to push: e7d396e -> ffb60dd -> b031e9b (+ this log). Needs `git push --force-with-lease=main:586c737 origin main` (agent push blocked by the auto-mode classifier).
 - **Still open:** the attacker re-forces after each clean push - the GitHub credential/PAT/SSH key that can push to this repo must be rotated and branch protection (no force-push) enabled on main; the machine ran the loader at least once (24 Nov), so rotate secrets in .env files too.
+
+## 2026-11-25 — Raunak (agent) — customer app green screen on navigation after a deploy
+- Same cause as the admin white screen (24 Nov): stale code-split chunk after a Vercel deploy, rewritten to index.html, no error boundary -> app unmounts, body background (green) shows. Fix copied from admin: `PageErrorBoundary` around the shell Outlet and the whole app, `vite:preloadError` reload-once in main.tsx, `vercel.json` stops rewriting /assets/*, index.html no-cache, assets immutable. Needs a customer redeploy.
+
+## 10 Dec 2026 — Raunak
+
+**Fixed: admin panel white screen at `https://deshitokari.org/admin/`.**
+
+The deployed admin build had been produced with `VITE_BASE_PATH` unset, so Vite
+used `base: '/'` and stamped `/assets/index-*.js` into `dist/index.html`. Served
+from `/admin/`, those paths miss, nginx's SPA fallback returns the customer
+app's `index.html` with `Content-Type: text/html`, the browser discards it, React
+never mounts and `<div id="root">` stays empty. No console error, every request
+200 — which is why it read as a routing problem rather than a path problem.
+
+Changed:
+- `svv-balaji-admin/vite.config.ts`: `base` now defaults to `/admin/` for a
+  production build instead of `/`. Dev still defaults to `/`, and
+  `VITE_BASE_PATH` still overrides both. `src/main.tsx` already derived the
+  router basename from `base`, so the two cannot drift apart. Rebuilt and
+  verified: `dist/index.html` emits `/admin/assets/...`.
+- `svv-balaji-customer/DEPLOY.md`: the base-path table claimed admin's `base`
+  was hardcoded `'/admin/'`. It is derived; corrected.
+
+I first fixed this with a committed `.env.production`, then backed that out in
+favour of the config default — hosting moved to AWS + nginx with the GoDaddy
+domain, so there is no longer a root-served deployment that needs `base: '/'`,
+and a default in the config cannot be lost the way an ignored env file can.
+
+**For whoever deploys:** rebuild and re-upload `svv-balaji-admin/dist` to
+`/var/www/svv-balaji-admin/dist/`. The nginx block in
+`svv-balaji-customer/DEPLOY.md` is correct and needs no change. Nothing in the
+backend or the API contract moved.
+
+**Same bug in the field app, fixed the same way.** `/field/` was blank for the
+identical reason — `svv-balaji-field/vite.config.ts` had the same
+`env.VITE_BASE_PATH || '/'` line and nothing set the variable. Production now
+defaults to `/field/`. Rebuilt and verified: `dist/index.html` emits
+`/field/assets/...` and the built manifest keeps `"scope": "/field/"`.
+`svv-balaji-field/DEPLOY.md` updated — it said five places had to be kept in
+agreement by hand; in fact the router basename and the whole service worker
+(URL, scope, cache keys) derive from Vite's `BASE_URL`, and only `index.html`
+and `public/manifest.webmanifest` are hand-written.
+
+Worth knowing: the broken field build registered its service worker at
+`/sw.js`, scope `/`. That failed harmlessly — nginx returned the storefront's
+index.html as text/html and the browser refuses to register HTML as a worker —
+so there is no stale worker hijacking the site root. But `src/push.ts`
+registered `/firebase-messaging-sw.js`, and the customer app really does serve
+a file at that path, so that registration would have *succeeded* against the
+wrong worker under scope `/firebase-cloud-messaging-push-scope`. Any FCM token
+a field user obtained while the broken build was live is suspect. Field push
+notifications should be re-tested on a device that had the old build.
+
+**Loose end:** `svv-balaji-admin/vercel.json` and `svv-balaji-customer/vercel.json`
+are left over from the Vercel deployment and no longer describe how this is
+hosted. The admin one assumes serving at a domain root, which is now wrong.
+Not deleted — worth a deliberate decision.

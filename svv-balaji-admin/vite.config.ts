@@ -35,7 +35,18 @@ function redirectBareBasePath(base: string): Plugin {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
-  const basePath = env.VITE_BASE_PATH || '/';
+
+  /**
+   * The admin panel is served from `/admin/` behind nginx on AWS, never from a
+   * domain root. So a production build defaults to `/admin/` rather than `/`:
+   * built for `/`, every asset URL misses, nginx's SPA fallback hands back the
+   * storefront's index.html as text/html, React never starts and the screen is
+   * white with no console error and no failed request to point at it.
+   *
+   * Dev still defaults to `/` - the dev server has no nginx in front of it.
+   * `VITE_BASE_PATH` overrides either, for serving from some other path.
+   */
+  const basePath = env.VITE_BASE_PATH || (mode === 'production' ? '/admin/' : '/');
 
   return {
     base: basePath,

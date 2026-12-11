@@ -273,6 +273,7 @@ export function ProductDetailPage() {
   const gstAmountPerUnit = +(activeWholesalePriceInclGst - activeWholesalePriceExclGst).toFixed(2);
 
   const totalWholesaleOrderAmount = +(activeWholesalePriceInclGst * wholesaleQty).toFixed(2);
+  const totalWholesaleOrderAmountExcl = +(activeWholesalePriceExclGst * wholesaleQty).toFixed(2);
   const hsnCode = detail?.hsnCode ?? null;
 
   // A product is buyable when it has a price for this channel AND is either in
@@ -811,7 +812,8 @@ export function ProductDetailPage() {
                             {tier.label}
                             {tier.total !== null && (
                               <span style={{ display: 'block', fontSize: 10, color: '#94a3b8', fontWeight: 400 }}>
-                                {formatInr(tier.total)} for {tier.min} (excl. GST)
+                                {/* Follows the Incl./Excl. GST switch like the price beside it. */}
+                                {formatInr(showGstInclusive ? +(tier.price * tier.min).toFixed(2) : tier.total)} for {tier.min} ({showGstInclusive ? 'incl.' : 'excl.'} GST)
                               </span>
                             )}
                           </td>
@@ -846,7 +848,7 @@ export function ProductDetailPage() {
                     Select Order Quantity (MOQ: {moq} pcs)
                   </Typography.Text>
                   <Typography.Text style={{ fontSize: 11, color: '#64748b' }}>
-                    Applied: <strong>{activeTier.label}</strong>{mrp !== null ? ` (${activeTier.discount}% off)` : ''} • Total: <strong>{formatInr(totalWholesaleOrderAmount)}</strong>
+                    Applied: <strong>{activeTier.label}</strong>{mrp !== null ? ` (${activeTier.discount}% off)` : ''} • Total: <strong>{formatInr(showGstInclusive ? totalWholesaleOrderAmount : totalWholesaleOrderAmountExcl)}</strong> ({showGstInclusive ? 'incl.' : 'excl.'} GST)
                   </Typography.Text>
                   {loyaltyText ? (
                     <Typography.Text style={{ fontSize: 11, color: '#b45309', display: 'block', marginTop: 4 }}>

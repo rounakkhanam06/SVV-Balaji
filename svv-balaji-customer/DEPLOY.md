@@ -25,8 +25,15 @@ and its router's `basename` must agree**, and both must agree with nginx:
 | App | `base` (vite.config.ts) | `basename` (src/main.tsx) |
 |---|---|---|
 | customer | `'/'` | *none* |
-| admin | `'/admin/'` | `"/admin"` |
+| admin | `'/admin/'` | derived from `base` |
 | field | `'/field/'` | `"/field"` |
+
+The admin app is the odd one: `src/main.tsx` derives its router basename from
+`base` rather than hardcoding it, and `base` comes from `VITE_BASE_PATH` when
+that is set, defaulting to `/admin/` for a production build. So a plain
+`npm run build` is correct and the two cannot drift apart. **Do not build it
+with `VITE_BASE_PATH="/"` or with `--mode development`** - either produces the
+white screen described below.
 
 Get one wrong and the app loads, then requests `/assets/index-abc.js` from the
 wrong prefix, gets another app's `index.html` back, and dies with

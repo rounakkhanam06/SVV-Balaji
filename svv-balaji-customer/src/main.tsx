@@ -5,6 +5,13 @@ import axios from 'axios';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
+import { PageErrorBoundary, reloadForNewBuild } from './components/PageErrorBoundary';
+
+// A code-split page (or its CSS) failed to load - almost always because a new
+// deploy replaced it while this tab was open. Reload once to get the new build.
+window.addEventListener('vite:preloadError', (event) => {
+  if (reloadForNewBuild()) event.preventDefault();
+});
 import { apiErrorMessage } from './api/client';
 import { CustomerAuthProvider } from './auth/CustomerAuthContext';
 import { OrderLiveBridge } from './notifications/OrderLiveBridge';
@@ -88,7 +95,9 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
                 <PushBridge />
                 <OrderLiveBridge />
                 <LoyaltyProvider>
-                  <App />
+                  <PageErrorBoundary resetKey="root">
+                <App />
+              </PageErrorBoundary>
                 </LoyaltyProvider>
               </CustomerAuthProvider>
             </CartProvider>

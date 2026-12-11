@@ -19,10 +19,17 @@ npm install
 npm run build          # emits dist/, with every asset URL prefixed /field/
 ```
 
-`base: '/field/'` in `vite.config.ts` is what does the prefixing. Change the
-serving path and that has to change with it, along with `basename="/field"` in
-`src/main.tsx` and the three `/field/` paths in `public/manifest.webmanifest`
-and `public/sw.js`. Those five places must agree.
+`base` in `vite.config.ts` is what does the prefixing. It comes from
+`VITE_BASE_PATH` when that is set and otherwise defaults to `/field/` for a
+production build, so a plain `npm run build` is correct. **Do not build with
+`VITE_BASE_PATH="/"` or `--mode development`** - either produces the white
+screen described in `svv-balaji-customer/DEPLOY.md`.
+
+Change the serving path and two things follow it on their own: the router
+basename in `src/main.tsx` and the service worker's URL, scope and cache keys,
+all of which read Vite's `BASE_URL`. Two things do **not** - `index.html` and
+`public/manifest.webmanifest` hardcode `/field/`. Those are the ones to edit by
+hand.
 
 ## nginx
 

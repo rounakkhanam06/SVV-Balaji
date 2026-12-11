@@ -1,6 +1,7 @@
 import { Layout } from 'antd';
 import { Suspense, useLayoutEffect } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
+import { PageErrorBoundary } from '../components/PageErrorBoundary';
 import { BottomNav } from './BottomNav';
 import { DesktopFooter } from './DesktopFooter';
 import { DesktopHeader } from './DesktopHeader';
@@ -55,7 +56,9 @@ export function StoreShell() {
         className={fullBleed ? 'store-content store-content--bleed' : 'store-content'}
         style={{ flex: '1 0 auto' }}
       >
-        <Suspense fallback={<PageSkeleton />}>{initialising ? <PageSkeleton /> : <Outlet />}</Suspense>
+        <PageErrorBoundary resetKey={location.pathname}>
+          <Suspense fallback={<PageSkeleton />}>{initialising ? <PageSkeleton /> : <Outlet />}</Suspense>
+        </PageErrorBoundary>
       </Layout.Content>
 
       {/* Mobile App Bottom Tab Bar — on every page (hidden on desktop) */}

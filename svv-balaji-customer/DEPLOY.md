@@ -85,6 +85,24 @@ server {
 }
 ```
 
+### The webmanifest MIME type
+
+Stock `mime.types` has no mapping for `.webmanifest`, so nginx serves every
+app's manifest as `application/octet-stream`. Chrome tolerates it; Safari and
+some installability checks do not, and a PWA that will not install is the
+symptom. Add the mapping once, at http level, in `/etc/nginx/mime.types`:
+
+```
+application/manifest+json                        webmanifest;
+```
+
+Add it inside the existing `types { ... }` block there — **not** as a fresh
+`types { }` block inside a `server` or `location`. A `types` directive in an
+inner context replaces the inherited map rather than extending it, so doing it
+that way would serve every other file as `application/octet-stream` instead.
+
+Verify with `curl -sI https://deshitokari.org/field/manifest.webmanifest`.
+
 ## One origin, three localStorages that are actually one
 
 All three are served from the same origin, so they share `localStorage`. The

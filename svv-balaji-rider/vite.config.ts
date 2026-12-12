@@ -8,10 +8,22 @@ export default defineConfig(({ mode }) => {
   return {
     base: env.VITE_BASE_PATH || '/',
     plugins: [react()],
-    resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+    resolve: {
+      alias: {
+        '@': fileURLToPath(new URL('./src', import.meta.url)),
+        // Shared with the other three apps. Only the maintenance gate is used
+        // from here, and it imports nothing, so no React singleton pinning is
+        // needed (see the customer app's config for when it is).
+        '@shared': fileURLToPath(new URL('../shared', import.meta.url)),
+      },
+    },
     server: {
       // 5173 admin, 5174 field, 5175 customer.
       port: 5176,
+
+      // @shared resolves outside this project root; without this the dev server
+      // refuses to read those files and fails to start.
+      fs: { allow: ['..'] },
       proxy: {
         '/api': { target, changeOrigin: true },
         // Live offers / task updates (namespace /rider).

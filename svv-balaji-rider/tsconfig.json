@@ -14,7 +14,10 @@
     "noFallthroughCasesInSwitch": true,
     "types": ["node", "vite/client"],
     "baseUrl": ".",
-    "paths": { "@/*": ["src/*"] }
+    "paths": { "@/*": ["src/*"], "@shared/*": ["../shared/*"] }
   },
+  // shared/ is NOT in the include: this app only uses shared/maintenance/gate.ts,
+  // and type-checking the rest of shared/ would need deps (antd, dayjs) that this
+  // app does not install. The @shared path above still resolves that one import.
   "include": ["src", "vite.config.ts"]
 }

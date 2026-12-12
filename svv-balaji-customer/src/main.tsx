@@ -23,6 +23,8 @@ import { LoyaltyProvider } from './loyalty/LoyaltyProvider';
 import { theme } from './theme';
 import './styles.css';
 import { initAnalytics } from './firebase';
+import { passesMaintenanceGate } from '@shared/maintenance/gate';
+
 
 /**
  * A 401 is already handled by the API client, which refreshes the token and
@@ -70,6 +72,13 @@ const queryClient = new QueryClient({
   }),
 });
 
+/**
+ * Maintenance curtain. Must run before anything else boots: a push prompt or
+ * an analytics ping from behind a "coming soon" page would be a lie.
+ */
+if (!passesMaintenanceGate()) {
+  // The gate rendered the maintenance page. Nothing else starts.
+} else {
 installNotificationSoundUnlock();
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
@@ -109,4 +118,4 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
 );
 
 void initAnalytics();
-
+}

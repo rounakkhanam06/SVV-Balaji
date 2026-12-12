@@ -15,6 +15,7 @@ import { persistQueryCache, restoreQueryCache } from './offline/persist';
 import { offlineProfile } from './offline/session';
 import { startSync } from './offline/sync';
 import { registerServiceWorker } from './pwa';
+import { passesMaintenanceGate } from '@shared/maintenance/gate';
 import { theme } from './theme';
 import './styles.css';
 
@@ -73,6 +74,14 @@ const queryClient = new QueryClient({
   }),
 });
 
+// Maintenance curtain — see shared/maintenance/gate.ts. Checked before the
+// service worker, the offline adapter and the sync loop start, so a gated
+// build neither caches itself nor pushes queued work.
+const maintenanceOpen = passesMaintenanceGate();
+
+let savedProfile: ReturnType<typeof offlineProfile.load> = null;
+
+if (maintenanceOpen) {
 registerServiceWorker();
 
 // --- Offline: capture, sync, and the data the app last saw ---------------------------
@@ -81,11 +90,15 @@ registerServiceWorker();
 // fetch. Tell it the truth up front; the events keep it current after that.
 onlineManager.setOnline(navigator.onLine);
 installOfflineAdapter(api, queryClient);
-const savedProfile = offlineProfile.load();
+savedProfile = offlineProfile.load();
 persistQueryCache(queryClient, () => offlineProfile.current()?.id);
 startSync(queryClient);
+}
 
 async function boot() {
+  // The gate already rendered the maintenance page; do not boot over it.
+  if (!maintenanceOpen) return;
+
   // Put the last-seen data back before the first render, so an offline start
   // shows farmers and visits instead of empty lists.
   if (savedProfile) await restoreQueryCache(queryClient, savedProfile.id);

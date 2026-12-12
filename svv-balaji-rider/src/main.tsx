@@ -7,6 +7,12 @@ import { AuthProvider } from './auth/AuthContext';
 import { PushBridge } from './PushBridge';
 import './styles.css';
 import { ToastProvider } from './ui/kit';
+import { passesMaintenanceGate } from '@shared/maintenance/gate';
+// Hoisted from further down the file: an import cannot sit inside the
+// maintenance-gate block below.
+import { initAnalytics } from './firebase';
+import { installSoundUnlock } from './live/alerts';
+import { installNotificationSoundUnlock } from './live/notificationSound';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -15,6 +21,8 @@ const queryClient = new QueryClient({
   },
 });
 
+// Maintenance curtain — see shared/maintenance/gate.ts. Runs before the app.
+if (passesMaintenanceGate()) {
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
@@ -30,9 +38,6 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 );
 
-import { initAnalytics } from './firebase';
-import { installSoundUnlock } from './live/alerts';
-import { installNotificationSoundUnlock } from './live/notificationSound';
 
 installSoundUnlock();
 installNotificationSoundUnlock();
@@ -45,4 +50,5 @@ if ('serviceWorker' in navigator) {
       void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => undefined);
     }
   });
+}
 }

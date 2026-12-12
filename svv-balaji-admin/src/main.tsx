@@ -12,6 +12,7 @@ import { PushBridge } from './notifications/PushBridge';
 import { theme } from './theme';
 import './styles.css';
 import { reloadForNewBuild } from './components/PageErrorBoundary';
+import { passesMaintenanceGate } from '@shared/maintenance/gate';
 
 // Vite fires this when a code-split chunk (or its CSS) fails to load - almost
 // always because a new deploy replaced it. Reload once to pick up the new build.
@@ -69,6 +70,10 @@ const queryClient = new QueryClient({
   }),
 });
 
+// Maintenance curtain — see shared/maintenance/gate.ts. Runs before the app.
+if (!passesMaintenanceGate()) {
+  // The gate rendered the maintenance page. Nothing else starts.
+} else {
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
     <ConfigProvider theme={theme} locale={enGB}>
@@ -89,3 +94,4 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
     </ConfigProvider>
   </React.StrictMode>,
 );
+}

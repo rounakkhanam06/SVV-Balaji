@@ -4628,3 +4628,32 @@ force-push protection on `main`, and rotate the `.env` secrets (Neon, Cloudinary
 exposed when the loader ran on 24 Nov.
 
 **Next:** confirm `DEPLOY.md` paths against the live nginx config; fix the FCM env.
+
+---
+
+## 12 Dec 2026 — Raunak — maintenance / "coming soon" curtain on all four frontends
+
+**What changed**
+- New `shared/maintenance/gate.ts`: `passesMaintenanceGate()`. Dependency-free (no React, no antd,
+  no webfont), so it still renders if the rest of the bundle fails to load.
+- Wired as the first thing in `main.tsx` of customer, admin, field and rider. When the curtain is
+  up the gate renders the page and the app does **not** boot — no service worker registration, no
+  offline sync, no push prompt, no analytics.
+- Two new env vars per app (`VITE_MAINTENANCE_MODE`, `VITE_MAINTENANCE_KEY`), documented in each
+  `.env.example`. Build-time values, like every `VITE_` var — flipping them needs a rebuild.
+- Rider app gained the `@shared` alias (vite + tsconfig `paths`) it did not have. Its tsconfig
+  `include` deliberately does **not** add `../shared`: that app lacks antd/dayjs, so type-checking
+  the rest of the shared tree would fail.
+- Field `main.tsx`: `savedProfile` is now a module-level `let`, assigned inside the gated block.
+  Rider `main.tsx`: the three mid-file imports were hoisted (an import cannot sit inside a block).
+
+**Behaviour** — `?key=<VITE_MAINTENANCE_KEY>` opens the real site, is remembered in localStorage
+(`svv.maintenance.bypass`) and is stripped from the URL. `?key=out` forgets it. Soft curtain only:
+the bundle is still downloadable and the API is still open — never use it to hide anything that
+must actually be protected.
+
+**Contract changes:** none. Backend untouched.
+
+**Other developer needs to know:** `.env` is gitignored, so the server's own `.env` files decide
+this. After pulling, add both vars to each app's `.env` on the server and rebuild, or the curtain
+stays down (absent `VITE_MAINTENANCE_MODE` = normal site). All four apps typecheck and build clean.

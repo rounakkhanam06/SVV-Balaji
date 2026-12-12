@@ -21,6 +21,8 @@
  * Never use it to hide something that must actually be protected.
  */
 
+import { DESI_TOKARI_LOGO_DATA_URI } from './logo';
+
 const BYPASS_STORAGE_KEY = 'svv.maintenance.bypass';
 const QUERY_PARAM = 'key';
 
@@ -121,13 +123,7 @@ function renderMaintenancePage(): void {
   host.innerHTML = `
     <div class="svv-maint">
       <div class="svv-maint__card" role="status" aria-live="polite">
-        <div class="svv-maint__mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#fff"
-               stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
-            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
-          </svg>
-        </div>
+        <img class="svv-maint__logo" src="${DESI_TOKARI_LOGO_DATA_URI}" alt="Deshi Tokari" />
 
         <p class="svv-maint__eyebrow">SVV Balaji Food &amp; Beverages</p>
         <h1 class="svv-maint__title">We're putting the finishing touches on</h1>
@@ -160,11 +156,8 @@ function renderMaintenancePage(): void {
         padding: 40px 28px 32px;
         box-shadow: 0 18px 50px -24px rgba(5, 70, 50, 0.28);
       }
-      .svv-maint__mark {
-        width: 62px; height: 62px; margin: 0 auto 22px; border-radius: 18px;
-        display: flex; align-items: center; justify-content: center;
-        background: linear-gradient(140deg, #10b981, ${brand});
-        box-shadow: 0 10px 24px -12px rgba(5, 150, 105, 0.7);
+      .svv-maint__logo {
+        display: block; width: 168px; height: auto; margin: 0 auto 18px;
       }
       .svv-maint__eyebrow {
         margin: 0 0 10px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.12em;

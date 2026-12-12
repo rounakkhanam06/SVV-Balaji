@@ -4657,3 +4657,9 @@ must actually be protected.
 **Other developer needs to know:** `.env` is gitignored, so the server's own `.env` files decide
 this. After pulling, add both vars to each app's `.env` on the server and rebuild, or the curtain
 stays down (absent `VITE_MAINTENANCE_MODE` = normal site). All four apps typecheck and build clean.
+
+**Follow-up same day:** the curtain's placeholder leaf mark was replaced with the Deshi Tokari
+lockup used in the storefront footer (`desi-tokri-cropped.png`), committed as a base64 data URI in
+`shared/maintenance/logo.ts`. Not an image import: the four apps sit at four base paths and only
+two carry that file in `public/`, and Vite 5.4 did not honour `?inline` for it. Regeneration
+command is in that file's header comment.
